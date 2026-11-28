@@ -1,6 +1,13 @@
 {
   "version": 2,
   "skills": {
+    "context7-cli": {
+      "source": "upstash/context7",
+      "commit": "e8d84b8ebcc82866703f7ea86a61c7261dbc07d4",
+      "sourceType": "github",
+      "skillPath": "skills/context7-cli/SKILL.md",
+      "computedHash": "457b507354654aab4fb238bec9672adfad7c0185f510903e3954184113c9d3eb"
+    },
     "frontend-design": {
       "source": "anthropics/skills",
       "sourceType": "github",

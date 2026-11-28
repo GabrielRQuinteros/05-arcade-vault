@@ -19,6 +19,7 @@ Specs implementadas (01–12): pantallas visuales, home, about + contacto (Resen
 
 - Next.js 16.4.6, React 19.3, Tailwind 4.3 (via `@tailwindcss/turbopack` loader rule en `next.config.ts`, no PostCSS), TypeScript strict, Zod 4.
 - **Next.js tiene breaking changes vs. training data.** Per `AGENTS.md`, leer la guía en `node_modules/next/dist/docs/` antes de escribir código; respetar deprecations.
+- **Context7** (skill `context7-cli` + CLI `ctx7`, sin MCP): docs actualizadas de librerías/APIs (Next.js, React, Tailwind, Better Auth, Zod, Supabase, Resend…). `npx ctx7@latest library <nombre> "<consulta>"` → `npx ctx7@latest docs /org/proyecto "<consulta>"`. Para Next.js, complementa (no reemplaza) `node_modules/next/dist/docs/`.
 - `next.config.ts`: `cacheComponents`, `partialPrefetching`, `experimental.agentFeedback`. Con `cacheComponents`, todo dato de request (`headers()`, `searchParams`, sesión, BD) va dentro de `<Suspense>`; lecturas de BD usan `connection()` (siempre dinámicas, sin `'use cache'`).
 - App Router only. Tipos globales `LayoutProps<"/">` / `PageProps<"/ruta/[id]">` (sin import). React 19: `ref` como prop.
 - `AGENTS.md` lo reescribe `next dev`; commitearlo, no borrarlo.
@@ -86,7 +87,7 @@ Ver `.env.example`: `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `NEXT_PUBLIC_SUPABASE_
 
 ### Skills del proyecto
 
-- Externas, fijadas en `skills-lock.json` y copiadas en `.agents/skills/<name>/` y `.claude/skills/<name>/`: `spec`, `spec-impl` (Klerith/fernando-skills), `frontend-design` (anthropics/skills), `ui-ux-pro-max` (nextlevelbuilder), `supabase`, `supabase-postgres-best-practices` (supabase/agent-skills).
+- Externas, fijadas en `skills-lock.json` y copiadas en `.agents/skills/<name>/` y `.claude/skills/<name>/`: `spec`, `spec-impl` (Klerith/fernando-skills), `frontend-design` (anthropics/skills), `ui-ux-pro-max` (nextlevelbuilder), `supabase`, `supabase-postgres-best-practices` (supabase/agent-skills), `context7-cli` (upstash/context7).
 - `playwright-cli`: solo en `.claude/skills/playwright-cli/` (fuera del lock).
 - Propias:
   - `add-game` (`.claude/skills/add-game/SKILL.md`): porta una referencia de `references/started-games/` o diseña desde descripción libre (+ assets opcionales) y genera el argumento para `/spec`. No escribe código ni la spec.
@@ -101,10 +102,18 @@ Definidos en `.claude/agents/<name>.md` (`model: opus`, `memory: project`). Para
 - `mobile-porter` (`.claude/agents/mobile-porter.md`): audita y corrige el reproductor `/juegos/<id>/jugar` en navegador móvil (390×844, Playwright `hasTouch`) según SPEC 11: `TOUCH_BINDINGS`, controles táctiles, HUD compacto. No toca motores ni contrato común; pregunta si el fix lo requiere. No commitea.
 - `game-performance` (`.claude/agents/game-performance.md`): recibe un id de juego. Mide FPS/tirones y renders de React (procedimiento SPEC 12: build `--profile`, Playwright 390×844 dpr 3, CPU 4×). Corrige solo si no cumple las metas (≥55 FPS, ≤5% frames >33 ms, umbral React), con caché de fondo/sprites `ImageBitmap`, sin cambiar look ni reglas. Informa en `specs/perf/<id>.md`. No commitea.
 
+## Superpowers (plugin)
+
+- El flujo spec-driven (`/spec`, `/spec-impl`, `/spec-impl-game`) reemplaza `brainstorming`/`writing-plans`/`executing-plans`/`subagent-driven-development` para features y juegos.
+- Sin TDD: el proyecto no tiene tests; verificar con `npm run lint`/`build` + Playwright.
+- No usar worktrees (`AutoCreateBranch` crea la branch `spec-NN-slug`) ni commitear automáticamente (`AutoCommitSteps: false`).
+- Sí usar: `systematic-debugging`, `verification-before-completion`, `receiving-code-review`.
+
 ## SKILLS
 
 - Usa siempre la skill /frontend-design cuando tengas que diseñar/implementar interfaces de usuario.
 - Usa /supabase y /supabase-postgres-best-practices antes de cambios de esquema, migraciones o queries.
+- Usa la skill /context7-cli (CLI `ctx7`) para consultar documentación actualizada de cualquier librería, framework, SDK o CLI antes de escribir código que dependa de su API.
 - Usa el agente `game-planner` cuando se pidan ideas o qué juego agregar a continuación (antes de /add-game).
 - Usa el agente `game-jam` cuando se pida una game jam o specs de un juego a partir de un tema.
 - Para implementar la spec de un juego usa /spec-impl-game (lanza `mobile-porter` al final). Usa el agente `mobile-porter` directamente cuando se pida revisar/portar juegos a móvil.
